@@ -7,35 +7,103 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
-        body { background-color: #171717; color: #d4d4d4; font-family: system-ui, -apple-system, sans-serif; }
-        .input-bg { background-color: #262626; color: white; }
+        body { background-color: #09090b; color: #d4d4d8; font-family: system-ui, -apple-system, sans-serif; }
+        .glass { background: rgba(24, 24, 27, 0.8); backdrop-filter: blur(10px); border: 1px solid #27272a; }
+        .input-style { background-color: #18181b; color: white; border: 1px solid #3f3f46; transition: border 0.2s; }
+        .input-style:focus { border-color: #71717a; outline: none; }
     </style>
 </head>
-<body class="p-4 max-w-4xl mx-auto">
-    <header class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-bold text-white tracking-widest">LYOINIOX</h1>
-        <div class="flex gap-2">
-            <span class="w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center text-sm cursor-pointer">👤</span>
+<body class="p-4 max-w-4xl mx-auto relative min-h-screen">
+    
+    <!-- HEADER -->
+    <header class="flex justify-between items-center mb-8 pb-4 border-b border-zinc-800 relative z-50">
+        <h1 class="text-2xl font-bold text-white tracking-widest cursor-pointer" onclick="switchView('reader')">LYOINIOX</h1>
+        
+        <!-- PROFİL MENÜSÜ -->
+        <div class="relative">
+            <button onclick="toggleMenu()" class="w-10 h-10 bg-zinc-800 hover:bg-zinc-700 rounded-full flex items-center justify-center text-lg transition border border-zinc-700">
+                👤
+            </button>
+            <div id="profile-menu" class="hidden absolute right-0 mt-2 w-48 glass rounded-xl shadow-2xl overflow-hidden py-1">
+                <button onclick="switchView('reader')" class="w-full text-left px-4 py-3 hover:bg-zinc-800 text-sm text-white transition flex items-center gap-2">
+                    📖 Okuyucu Modu
+                </button>
+                <button onclick="switchView('editor')" class="w-full text-left px-4 py-3 hover:bg-zinc-800 text-sm text-white transition flex items-center gap-2">
+                    ✍️ Editör Modu
+                </button>
+            </div>
         </div>
     </header>
 
-    <div class="mb-6">
-        <input type="text" placeholder="Yazılarda, kategorilerde ara..." class="w-full p-3 rounded-lg input-bg border border-gray-700 focus:outline-none focus:border-gray-500">
+    <!-- OKUYUCU MODU (VİTRİN) -->
+    <div id="reader-view">
+        <div class="mb-8">
+            <input type="text" placeholder="Yazılarda, türlerde ara..." class="w-full p-4 rounded-xl input-style shadow-sm">
+        </div>
+
+        <div class="text-center mb-8 italic text-zinc-400 text-lg">
+            "Kendi düşünce ve yorumlarımı size sunuyorum. Keyifli okumalar."
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-8 justify-center">
+            <button class="px-5 py-2.5 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-full text-sm transition">Edebiyat</button>
+            <button class="px-5 py-2.5 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-full text-sm transition">Tarih</button>
+            <button class="px-5 py-2.5 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-full text-sm transition">Felsefe</button>
+            <button class="px-5 py-2.5 bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 rounded-full text-sm transition">Şiirler ve Marşlar</button>
+        </div>
+
+        <div id="posts-container" class="space-y-4 pb-10">
+            <p class="text-center text-zinc-500 animate-pulse">Yazılar getiriliyor...</p>
+        </div>
     </div>
 
-    <div class="text-center mb-8 italic text-gray-400">
-        "Kendi düşünce ve yorumlarımı size sunuyorum. Keyifli okumalar."
-    </div>
+    <!-- EDİTÖR MODU -->
+    <div id="editor-view" class="hidden pb-10">
+        <h2 class="text-xl font-semibold text-white mb-6 border-l-4 border-blue-500 pl-3">Yeni Yazı Oluştur</h2>
+        
+        <form id="postForm" class="space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm mb-1 text-zinc-300">Yazının Başlığı <span class="text-red-500">*</span></label>
+                    <input type="text" id="title" required class="w-full p-3 rounded-lg input-style">
+                </div>
+                <div>
+                    <label class="block text-sm mb-1 text-zinc-300">Türü (Kategori) <span class="text-red-500">*</span></label>
+                    <select id="category" required class="w-full p-3 rounded-lg input-style">
+                        <option value="Edebiyat">Edebiyat</option>
+                        <option value="Tarih">Tarih</option>
+                        <option value="Felsefe">Felsefe</option>
+                        <option value="Şiirler ve Marşlar">Şiirler ve Marşlar</option>
+                    </select>
+                </div>
+            </div>
 
-    <div class="flex flex-wrap gap-2 mb-8 justify-center">
-        <button class="px-4 py-2 bg-[#333333] hover:bg-[#444] rounded-full text-sm transition">Edebiyat</button>
-        <button class="px-4 py-2 bg-[#333333] hover:bg-[#444] rounded-full text-sm transition">Tarih</button>
-        <button class="px-4 py-2 bg-[#333333] hover:bg-[#444] rounded-full text-sm transition">Felsefe</button>
-        <button class="px-4 py-2 bg-[#333333] hover:bg-[#444] rounded-full text-sm transition">Şiirler ve Marşlar</button>
-    </div>
+            <div>
+                <label class="block text-sm mb-1 text-zinc-300">Yazı <span class="text-red-500">*</span></label>
+                <textarea id="content" required rows="8" class="w-full p-3 rounded-lg input-style"></textarea>
+            </div>
 
-    <div id="posts-container" class="space-y-4">
-        <p class="text-center text-gray-500">Yükleniyor...</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div>
+                    <label class="block text-sm mb-1 text-zinc-300">Tarih <span class="text-red-500">*</span></label>
+                    <input type="date" id="date" required class="w-full p-3 rounded-lg input-style">
+                </div>
+                <div>
+                    <label class="block text-sm mb-1 text-zinc-300">İmza <span class="text-red-500">*</span></label>
+                    <input type="text" id="signature" required class="w-full p-3 rounded-lg input-style">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-sm mb-1 text-zinc-300">Küçük Not (İsteğe Bağlı)</label>
+                <textarea id="note" rows="2" class="w-full p-3 rounded-lg input-style"></textarea>
+            </div>
+
+            <button type="submit" id="submitBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-4 rounded-xl transition shadow-lg">
+                Yayınla
+            </button>
+        </form>
+        <div id="message" class="mt-4 text-center hidden text-sm"></div>
     </div>
 
     <script>
@@ -43,30 +111,100 @@
         const supabaseKey = 'sb_publishable_Cm31kzNoOEZ2_kxcaufaHw_7L0i8QEM';
         const supabase = supabase.createClient(supabaseUrl, supabaseKey);
 
-        async function fetchPosts() {
-            const { data: posts, error } = await supabase
-                .from('posts')
-                .select('*')
-                .order('created_at', { ascending: false });
+        // Menü Aç/Kapat
+        function toggleMenu() {
+            const menu = document.getElementById('profile-menu');
+            menu.classList.toggle('hidden');
+        }
 
+        // Ekranlar Arası Geçiş
+        function switchView(view) {
+            document.getElementById('profile-menu').classList.add('hidden');
+            if (view === 'reader') {
+                document.getElementById('reader-view').classList.remove('hidden');
+                document.getElementById('editor-view').classList.add('hidden');
+                fetchPosts(); // Okuma moduna geçince yazıları yenile
+            } else {
+                document.getElementById('reader-view').classList.add('hidden');
+                document.getElementById('editor-view').classList.remove('hidden');
+            }
+        }
+
+        // Varsayılan olarak bugünün tarihini forma yaz
+        document.getElementById('date').valueAsDate = new Date();
+
+        // Yazıları Çek
+        async function fetchPosts() {
+            const { data: posts, error } = await supabase.from('posts').select('*').order('created_at', { ascending: false });
             const container = document.getElementById('posts-container');
+            
             if (error) {
-                container.innerHTML = '<p class="text-red-500 text-center">Yazılar yüklenemedi.</p>';
+                container.innerHTML = '<p class="text-red-500 text-center">Bağlantı hatası.</p>';
                 return;
             }
             if (posts.length === 0) {
-                container.innerHTML = '<p class="text-center text-gray-500">Henüz yazı eklenmemiş.</p>';
+                container.innerHTML = '<p class="text-center text-zinc-500 mt-10">Henüz yazı eklenmemiş. Profil menüsünden editör moduna geçerek ilk yazını ekleyebilirsin.</p>';
                 return;
             }
+            
             container.innerHTML = posts.map(post => `
-                <div class="p-4 bg-[#262626] rounded-lg border border-gray-800">
-                    <span class="text-xs text-gray-400 uppercase tracking-wider">${post.category}</span>
-                    <h2 class="text-xl font-semibold text-white mt-1">${post.title}</h2>
-                    <p class="text-sm text-gray-400 mt-2 line-clamp-3">${post.content.substring(0, 150)}...</p>
-                    <div class="text-xs text-gray-500 mt-4">${new Date(post.created_at).toLocaleDateString('tr-TR')}</div>
+                <div class="p-6 glass rounded-xl hover:border-zinc-600 transition duration-300">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="text-xs font-semibold text-blue-400 uppercase tracking-wider bg-blue-400/10 px-2 py-1 rounded">${post.category}</span>
+                        <span class="text-xs text-zinc-500">${new Date(post.created_at).toLocaleDateString('tr-TR')}</span>
+                    </div>
+                    <h2 class="text-2xl font-semibold text-white mb-3">${post.title}</h2>
+                    <p class="text-zinc-300 text-sm leading-relaxed mb-4 whitespace-pre-wrap">${post.content.substring(0, 200)}${post.content.length > 200 ? '...' : ''}</p>
+                    <div class="border-t border-zinc-800 pt-3 flex justify-between items-center text-sm text-zinc-400 italic">
+                        <span>— ${post.subcategory || 'Yazar'}</span> <!-- İmza kısmı subcategory'e kaydediliyor -->
+                    </div>
                 </div>
             `).join('');
         }
+
+        // Formu Gönder
+        document.getElementById('postForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            const msg = document.getElementById('message');
+            btn.innerText = 'Yayınlanıyor...';
+            btn.disabled = true;
+
+            const title = document.getElementById('title').value;
+            const category = document.getElementById('category').value;
+            const content = document.getElementById('content').value;
+            const date = document.getElementById('date').value;
+            const signature = document.getElementById('signature').value;
+            const note = document.getElementById('note').value;
+
+            // Not ve İmza bilgilerini içeriğe veya alt kategoriye ekleyerek eski veritabanı yapısına uyumlu hale getiriyoruz
+            const finalContent = note ? `${content}\n\n[Not: ${note}]` : content;
+            
+            const { error } = await supabase.from('posts').insert([
+                { 
+                    title: title, 
+                    category: category, 
+                    subcategory: signature, // İmzayı alt kategori alanına kaydediyoruz
+                    content: finalContent 
+                }
+            ]);
+
+            btn.innerText = 'Yayınla';
+            btn.disabled = false;
+            msg.classList.remove('hidden');
+
+            if (error) {
+                msg.innerText = 'Hata: ' + error.message;
+                msg.className = 'mt-4 text-center text-red-500 font-medium';
+            } else {
+                msg.innerText = 'Yazı başarıyla yayınlandı! Okuyucu moduna geçebilirsin.';
+                msg.className = 'mt-4 text-center text-green-500 font-medium';
+                document.getElementById('postForm').reset();
+                document.getElementById('date').valueAsDate = new Date(); // Tarihi sıfırla
+            }
+        });
+
+        // Sayfa açılınca yazıları yükle
         fetchPosts();
     </script>
 </body>
